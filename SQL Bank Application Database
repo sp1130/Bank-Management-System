@@ -1,0 +1,180 @@
+CREATE DATABASE bank_management;
+
+USE bank_management;
+
+CREATE TABLE users (
+id BIGINT AUTO_INCREMENT PRIMARY KEY,
+full_name VARCHAR(100) NOT NULL,
+email VARCHAR(100) NOT NULL,
+password VARCHAR(255) NOT NULL,
+phone VARCHAR(15),
+role VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER',
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP 
+);
+
+
+CREATE TABLE accounts(
+ id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    account_number VARCHAR(20) NOT NULL UNIQUE,
+    account_type VARCHAR(20) NOT NULL,
+    balance DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_account_user 
+    FOREIGN KEY (user_id)
+    REFERENCES users(id)
+);
+
+CREATE TABLE transactions (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    reference_number VARCHAR(40) NOT NULL UNIQUE,
+    transaction_type VARCHAR(20) NOT NULL,
+    amount DECIMAL(15,2) NOT NULL,
+    from_account_id BIGINT,
+    to_account_id BIGINT,
+    status VARCHAR(20) NOT NULL DEFAULT 'SUCCESS',
+    description VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    CONSTRAINT chk_transaction_amount
+    CHECK (amount > 0),
+    
+    CONSTRAINT fk_transaction_sender
+    FOREIGN KEY (from_account_id)
+    REFERENCES accounts(id),
+    
+    CONSTRAINT fk_transaction_receiver
+    FOREIGN KEY (to_account_id)
+    REFERENCES accounts(id)
+
+);
+
+CREATE TABLE beneficiaries (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    beneficiary_name VARCHAR(100) NOT NULL,
+    account_number VARCHAR(20) NOT NULL,
+    bank_name VARCHAR(100) NOT NULL,
+    ifsc_code VARCHAR(15) NOT NULL,
+    user_id BIGINT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_beneficiary_user
+    FOREIGN KEY (user_id)
+    REFERENCES users(id)
+);
+
+DESC users;
+
+DESC accounts;
+
+DESC transactions;
+
+DESC beneficiaries;
+
+
+INSERT INTO users
+(full_name, email, password, phone, role)
+VALUES
+('Soham Patne', 'soham@gmail.com',
+ 'TEMP_HASH_1', '9021189939', 'CUSTOMER'),
+ 
+('Rahul Sharma', 'rahul@gmail.com',
+ 'TEMP_HASH_2', '9876543210', 'CUSTOMER');
+ 
+INSERT INTO accounts
+(account_number, account_type, balance, status, user_id)
+VALUES
+('100001', 'SAVINGS', 10000.00, 'ACTIVE', 1),
+
+('100002', 'SAVINGS', 5000.00, 'ACTIVE', 2);
+
+
+INSERT INTO transactions
+(reference_number, transaction_type, amount,
+ from_account_id, to_account_id, status, description)
+VALUES 
+('TXN1001', 'DEPOSIT', 10000.00,
+ NULL, 1, 'SUCCESS', 'Initial deposit'),
+
+('TXN1002', 'DEPOSIT', 5000.00,
+ NULL, 2, 'SUCCESS', 'Initial deposit');
+ 
+ 
+ INSERT INTO beneficiaries
+(beneficiary_name, account_number, bank_name,
+ ifsc_code, user_id)
+VALUES
+('Rahul Sharma', '100002',
+ 'Demo Bank', 'DEMO0001234', 1);
+ 
+ 
+ 
+SELECT  u.id, u.full_name, u.email, a.account_number, a.account_type, a.balance
+FROM users u
+INNER JOIN accounts a
+ON u.id = a.user_id;
+
+
+SELECT
+    u.full_name,
+    a.account_number,
+    t.reference_number,
+    t.transaction_type,
+    t.amount,
+    t.status,
+    t.created_at
+FROM transactions t
+JOIN accounts a
+ON t.to_account_id = a.id
+JOIN users u
+ON a.user_id = u.id;
+
+
+SELECT
+    u.full_name,
+    a.account_number,
+    a.balance
+FROM users u
+JOIN accounts a
+ON u.id = a.user_id
+WHERE u.email = 'soham@gmail.com';
+
+
+
+SELECT
+    u.full_name,
+    a.account_number,
+    t.reference_number,
+    t.transaction_type,
+    t.amount,
+    t.status,
+    t.created_at
+FROM transactions t
+JOIN accounts a
+ON t.to_account_id = a.id
+JOIN users u
+ON a.user_id = u.id;
+
+SELECT
+    SUM(balance) AS total_bank_balance 
+FROM accounts
+WHERE status = 'ACTIVE';
+
+SELECT
+    u.full_name AS customer_name,
+    b.beneficiary_name,
+    b.account_number,
+    b.bank_name,
+    b.ifsc_code
+FROM beneficiaries b
+JOIN users u
+ON b.user_id = u.id;
+
+
+USE bank_management;
+
+INSERT INTO users
+(full_name, email, password, phone, role)
+VALUES
+('Soham Patne', 'soham@gmail.com',
+ 'Soham@123', '9876543210', 'CUSTOMER');
